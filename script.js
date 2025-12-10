@@ -15,6 +15,13 @@ let gameInterval = null;
 let currentSpeed = INITIAL_SPEED;
 let isGameRunning = false;
 
+// Touch Gesture State
+let touchStartX = 0;
+let touchStartY = 0;
+let touchEndX = 0;
+let touchEndY = 0;
+const MIN_SWIPE_DISTANCE = 30; // Minimum pixels to register as a swipe
+
 // DOM Elements
 const boardEl = document.getElementById('game-board');
 const scoreEl = document.getElementById('score');
@@ -71,6 +78,10 @@ function init() {
             changeDirection(dir);
         });
     });
+
+    // Touch Gesture Listeners
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchend', handleTouchEnd, { passive: true });
 }
 
 function createGrid() {
@@ -104,8 +115,6 @@ function startGame() {
     score = 0;
     currentSpeed = INITIAL_SPEED;
     isGameRunning = true;
-
-    snake.forEach(updateCell); // Clear old snake visually not needed as we clear board
 
     // Refresh Grid (clean slate)
     createGrid(); // Simple way to clear classes
@@ -313,6 +322,47 @@ function generateComment(finalScore, cause) {
     } else {
         const idx = Math.floor(Math.random() * comments.highScore.length);
         return comments.highScore[idx];
+    }
+}
+
+// Touch Gesture Handlers
+function handleTouchStart(e) {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+}
+
+function handleTouchEnd(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    touchEndY = e.changedTouches[0].screenY;
+    handleSwipeGesture();
+}
+
+function handleSwipeGesture() {
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+    const absDeltaX = Math.abs(deltaX);
+    const absDeltaY = Math.abs(deltaY);
+
+    // Check if swipe distance is sufficient
+    if (absDeltaX < MIN_SWIPE_DISTANCE && absDeltaY < MIN_SWIPE_DISTANCE) {
+        return; // Not a swipe, ignore
+    }
+
+    // Determine primary direction (horizontal or vertical)
+    if (absDeltaX > absDeltaY) {
+        // Horizontal swipe
+        if (deltaX > 0) {
+            changeDirection('RIGHT');
+        } else {
+            changeDirection('LEFT');
+        }
+    } else {
+        // Vertical swipe
+        if (deltaY > 0) {
+            changeDirection('DOWN');
+        } else {
+            changeDirection('UP');
+        }
     }
 }
 
