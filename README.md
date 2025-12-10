@@ -1,4 +1,4 @@
-# 灵动贪吃蛇 (Smart Snake)
+# alun的贪吃蛇 (Smart Snake)
 
 一个现代化、带有毒舌评论的贪吃蛇游戏，使用纯 HTML、CSS 和 JavaScript 构建。
 
