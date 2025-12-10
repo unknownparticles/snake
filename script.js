@@ -366,5 +366,5 @@ function handleSwipeGesture() {
     }
 }
 
-// Start
-init();
+// Start - Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', init);
